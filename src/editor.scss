@@ -25,11 +25,7 @@ $wordpress: "data:image/svg+xml;utf8,<svg width='20' height='20' xmlns='http://w
 
 	.wp-block-button__link {
 
-		&::after {
-			content: "";
-		}
-
-		// Styles the icon.
+		// Styles the icon using pseudo-elements
 		&::after,
 		&::before {
 			display: inline-block;
@@ -42,8 +38,15 @@ $wordpress: "data:image/svg+xml;utf8,<svg width='20' height='20' xmlns='http://w
 			mask-repeat: no-repeat;
 			height: 1em;
 			width: 1em;
-			//mask-image: url( $chevron_right );
-			//-webkit-mask-image: url( $chevron_right );
+		}
+
+		// By default, icon appears on the right (after the text)
+		&::after {
+			content: "";
+		}
+
+		&::before {
+			content: none;
 		}
 	}
 
@@ -51,12 +54,24 @@ $wordpress: "data:image/svg+xml;utf8,<svg width='20' height='20' xmlns='http://w
 
 		.wp-block-button__link {
 
+			// When positioned left, icon appears before the text
 			&::after {
 				content: none;
 			}
 
 			&::before {
 				content: "";
+			}
+		}
+	}
+
+	// Support for stroke-based icons (e.g., Lucide) - no fill in editor
+	&.has-no-icon-fill {
+		.wp-block-button__link {
+			&::after,
+			&::before {
+				// For stroke-based icons, ensure proper rendering
+				// The mask will handle the icon shape
 			}
 		}
 	}
@@ -343,6 +358,16 @@ $wordpress: "data:image/svg+xml;utf8,<svg width='20' height='20' xmlns='http://w
 		border-radius: 2px;
 		padding: 2px;
 		width: 100%;
+	}
+
+	.button-icon-picker__settings {
+		flex-wrap: wrap;
+		gap: 16px;
+		
+		.components-toggle-control {
+			flex-basis: 100%;
+			margin-bottom: 0;
+		}
 	}
 }
 

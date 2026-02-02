@@ -47,6 +47,13 @@ import { bolt as defaultIcon } from './icons/bolt';
  * @since 0.1.0
  * @param {Object} settings
  */
+/**
+ * Add the attributes needed for button icons.
+ *
+ * @since 0.1.0
+ * @param {Object} settings Block settings.
+ * @return {Object} Modified block settings.
+ */
 function addAttributes( settings ) {
 	if ( 'core/button' !== settings.name ) {
 		return settings;
@@ -55,7 +62,7 @@ function addAttributes( settings ) {
 	// Add the icon attributes.
 	const iconAttributes = {
 		icon: {
-			//string of icon svg (custom, media library)
+			// String of icon svg (custom, media library).
 			type: 'string',
 		},
 		iconPositionLeft: {
@@ -63,15 +70,29 @@ function addAttributes( settings ) {
 			default: false,
 		},
 		iconName: {
-			//name prop of icon (WordPress icon library, etc)
+			// Name prop of icon (WordPress icon library, etc).
 			type: 'string',
 		},
 		iconColor: {
-			type: 'string'
+			type: 'string',
 		},
 		customIconColor: {
-			type: 'string'
-		}
+			type: 'string',
+		},
+		hasNoIconFill: {
+			type: 'boolean',
+			default: false,
+		},
+		justifySpaceBetween: {
+			type: 'boolean',
+			default: false,
+		},
+		iconSize: {
+			type: 'string',
+		},
+		iconSpacing: {
+			type: 'string',
+		},
 	};
 
 	const newSettings = {
@@ -124,7 +145,7 @@ const withBlockControls = createHigherOrderComponent( ( BlockEdit ) => {
 		}
 
 		const { attributes, iconColor, setIconColor, setAttributes, style, clientId } = props;
-		const { icon, iconName, iconPositionLeft, customIconColor } = attributes;
+		const { icon, iconName, iconPositionLeft, customIconColor, justifySpaceBetween } = attributes;
 		const { allowedMimeTypes } = GetAllowedMimeTypes();
 		const isSVGUploadAllowed = allowedMimeTypes
 			? Object.values( allowedMimeTypes ).includes( 'image/svg+xml' )
@@ -297,6 +318,20 @@ const withBlockControls = createHigherOrderComponent( ( BlockEdit ) => {
 									} }
 								/>
 							</PanelRow>
+							<PanelRow>
+								<ToggleControl
+									label={ __(
+										'Justify space between',
+										'enable-button-icons'
+									) }
+									checked={ justifySpaceBetween }
+									onChange={ () => {
+										setAttributes( {
+											justifySpaceBetween: ! justifySpaceBetween,
+										} );
+									} }
+								/>
+							</PanelRow>
 						</PanelBody>
 					</InspectorControls>
 					<InspectorControls group="color">
@@ -308,7 +343,7 @@ const withBlockControls = createHigherOrderComponent( ( BlockEdit ) => {
 									colorValue: validColorValue,
 									onColorChange: ( value ) => {
 										setIconColor( value );
-						
+			
 										setAttributes( {
 											customIconColor: value
 										} );
@@ -377,13 +412,17 @@ function addClasses( BlockListBlock ) {
 			iconPositionLeft: attributes?.iconPositionLeft,
 			customIconColor: attributes?.customIconColor,
 			style: attributes?.style,
+			iconSize: attributes?.iconSize,
+			iconSpacing: attributes?.iconSpacing,
 			hasBlockGapSupport: true,
 		} );
 
 		const classes = classnames( props?.className, {
 			[ `has-icon__${ attributes?.iconName }` ]: attributes?.iconName,
-			'has-icon__custom': attributes?.icon,
+			'has-icon__custom': attributes?.icon && ! attributes?.iconName,
 			'has-icon-position__left': attributes?.iconPositionLeft,
+			'has-justified-space-between': attributes?.justifySpaceBetween,
+			'has-no-icon-fill': attributes?.hasNoIconFill,
 			[ `${ selectorClassname }` ]: true,
 		} );
 
